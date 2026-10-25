@@ -56,6 +56,8 @@ export interface RpgSystem {
   skillTypes: string[];
   weaponTypes: string[];
   armorTypes: string[];
+  switches?: string[];
+  variables?: string[];
   plugins?: RpgPlugin[];
   [key: string]: unknown;
 }
@@ -118,6 +120,7 @@ export interface RpgWeapon {
   price: number;
   wtypeId: number;
   etypeId: number;
+  animationId: number;
   params: number[];
   traits: RawTrait[];
 }
@@ -128,9 +131,54 @@ export interface RpgState {
   [key: string]: unknown;
 }
 
-export interface RpgSkill {
+export interface RpgEffect {
+  code: number;
+  dataId: number;
+  value1: number;
+  value2: number;
+}
+
+export interface RpgDamage {
+  type: number;
+  elementId: number;
+  formula: string;
+  variance: number;
+  critical: boolean;
+}
+
+// Fields shared by items and skills (the "usable item" family).
+export interface RpgUsableItem {
   id: number;
   name: string;
+  iconIndex: number;
+  description: string;
+  note: string;
+  occasion: number;
+  scope: number;
+  hitType: number;
+  speed: number;
+  repeats: number;
+  successRate: number;
+  tpGain: number;
+  animationId: number;
+  damage: RpgDamage;
+  effects: RpgEffect[];
+}
+
+export interface RpgItem extends RpgUsableItem {
+  itypeId: number;
+  consumable: boolean;
+  price: number;
+}
+
+export interface RpgSkill extends RpgUsableItem {
+  stypeId: number;
+  mpCost: number;
+  tpCost: number;
+  message1: string;
+  message2: string;
+  requiredWtypeId1: number;
+  requiredWtypeId2: number;
   [key: string]: unknown;
 }
 
@@ -140,10 +188,26 @@ export interface RpgDropItem {
   denominator: number;
 }
 
+export interface RpgEnemyAction {
+  skillId: number;
+  conditionType: number;
+  conditionParam1: number;
+  conditionParam2: number;
+  rating: number;
+}
+
 export interface RpgEnemy {
   id: number;
   name: string;
+  note: string;
+  battlerName: string;
+  battlerHue: number;
+  params: number[];
+  exp: number;
+  gold: number;
   dropItems: RpgDropItem[];
+  actions: RpgEnemyAction[];
+  traits: RawTrait[];
   [key: string]: unknown;
 }
 
@@ -223,9 +287,48 @@ export interface RpgMap {
   [key: string]: unknown;
 }
 
+// ── Troops ──────────────────────────────────────────────────────────────────
+
+export interface RpgTroopMember {
+  enemyId: number;
+  x: number;
+  y: number;
+  hidden: boolean;
+}
+
+export interface RpgTroopConditions {
+  turnEnding: boolean;
+  turnValid: boolean;
+  turnA: number;
+  turnB: number;
+  enemyValid: boolean;
+  enemyIndex: number;
+  enemyHp: number;
+  actorValid: boolean;
+  actorId: number;
+  actorHp: number;
+  switchValid: boolean;
+  switchId: number;
+}
+
+export interface RpgTroopPage {
+  conditions: RpgTroopConditions;
+  list: RpgEventCommand[];
+  span: number;
+}
+
+export interface RpgTroop {
+  id: number;
+  name: string;
+  members: RpgTroopMember[];
+  pages: RpgTroopPage[];
+}
+
 export interface RpgCommonEvent {
   id: number;
   name: string;
+  trigger: number;
+  switchId: number;
   list: RpgEventCommand[];
   [key: string]: unknown;
 }
